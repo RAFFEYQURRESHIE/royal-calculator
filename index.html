@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Luxury Calculator Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            font-family: 'Cinzel', serif;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Animated background diamonds */
+        .diamond-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .diamond-sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation: sparkle 3s infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .calculator-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Ornate frame */
+        .ornate-frame {
+            position: relative;
+            padding: 20px;
+            background: linear-gradient(145deg, #d4af37 0%, #f4e4bc 20%, #d4af37 40%, #aa8c2c 60%, #d4af37 80%, #f4e4bc 100%);
+            border-radius: 30px;
+            box-shadow: 
+                0 0 60px rgba(212, 175, 55, 0.5),
+                0 0 100px rgba(212, 175, 55, 0.3),
+                inset 0 2px 4px rgba(255, 255, 255, 0.5),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .ornate-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 24px;
+            pointer-events: none;
+        }
+
+        /* Crown decoration */
+        .crown {
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.8));
+            z-index: 20;
+        }
+
+        .calculator {
+            background: linear-gradient(180deg, #2a2a3e 0%, #1a1a2e 50%, #0f0f1a 100%);
+            border-radius: 20px;
+            padding: 25px;
+            width: 420px;
+            box-shadow: 
+                inset 0 2px 10px rgba(255, 255, 255, 0.1),
+                inset 0 -5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 20px;
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, #3a3a4e, #2a2a3e);
+            color: #888;
+            border: 1px solid #444;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mode-btn:hover {
+            background: linear-gradient(145deg, #4a4a5e, #3a3a4e);
+            color: #d4af37;
+            border-color: #d4af37;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(145deg, #d4af37, #aa8c2c);
+            color: #1a1a2e;
+            border-color: #f4e4bc;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Display */
+        .display-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .display-frame {
+            background: linear-gradient(145deg, #c0c0c0, #e8e8e8, #a8a8a8, #c0c0c0);
+            padding: 4px;
+            border-radius: 15px;
+            box-shadow: 
+                0 0 30px rgba(192, 192, 192, 0.3),
+                inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .display {
+            background: linear-gradient(180deg, #0a0a12 0%, #151520 100%);
+            border-radius: 12px;
+            padding: 15px 20px;
+            text-align: right;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .expression {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 5px;
+            font-family: 'Playfair Display', serif;
+            min-height: 18px;
+        }
+
+        .result {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d4af37 0%, #f4e4bc 30%, #d4af37 50%, #f4e4bc 70%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            letter-spacing: 2px;
+        }
+
+        /* Calculator Panels */
+        .calc-panel {
+            display: none;
+        }
+
+        .calc-panel.active {
+            display: block;
+        }
+
+        /* Buttons grid */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            position: relative;
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cinzel', serif;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        /* Number buttons - Silver */
+        .btn-number {
+            background: linear-gradient(145deg, #e8e8e8, #c0c0c0, #a8a8a8);
+            color: #1a1a2e;
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-number:hover {
+            background: linear-gradient(145deg, #f5f5f5, #d0d0d0, #b8b8b8);
+            transform: translateY(-2px);
+        }
+
+        .btn-number:active {
+            transform: translateY(2px);
+        }
+
+        /* Operator buttons - Gold */
+        .btn-operator {
+            background: linear-gradient(145deg, #f4e4bc, #d4af37, #aa8c2c);
+            color: #1a1a2e;
+            box-shadow: 
+                0 6px 20px rgba(212, 175, 55, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 0.6),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-operator:hover {
+            background: linear-gradient(145deg, #fff4cc, #e4bf47, #ba9c3c);
+            transform: translateY(-2px);
+        }
+
+        .btn-operator:active {
+            transform: translateY(2px);
+        }
+
+        /* Special buttons - Diamond */
+        .btn-special {
+            background: linear-gradient(145deg, #ffffff, #e0f7ff, #b8e8f5, #e0f7ff);
+            color: #1a1a2e;
+            box-shadow: 
+                0 6px 20px rgba(184, 232, 245, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 1),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-special:hover {
+            background: linear-gradient(145deg, #ffffff, #f0ffff, #d0f5ff, #f0ffff);
+            transform: translateY(-2px);
+        }
+
+        .btn-special:active {
+            transform: translateY(2px);
+        }
+
+        /* Equals button - Royal Gold */
+        .btn-equals {
+            background: linear-gradient(145deg, #ffd700, #d4af37, #b8860b, #d4af37);
+            color: #1a1a2e;
+            font-size: 24px;
+            box-shadow: 
+                0 6px 25px rgba(212, 175, 55, 0.5),
+                inset 0 2px 4px rgba(255, 255, 255, 0.7),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-equals:hover {
+            background: linear-gradient(145deg, #ffe44d, #e4bf47, #c8962b, #e4bf47);
+            transform: translateY(-2px);
+        }
+
+        /* Clear button - Ruby */
+        .btn-clear {
+            background: linear-gradient(145deg, #ff6b6b, #c0392b, #922b21);
+            color: #fff;
+            box-shadow: 
+                0 6px 20px rgba(192, 57, 43, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 0.4),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-clear:hover {
+            background: linear-gradient(145deg, #ff8080, #d04030, #a03020);
+            transform: translateY(-2px);
+        }
+
+        .btn-span-2 {
+            grid-column: span 2;
+        }
+
+        /* Input fields for special calculators */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            display: block;
+            color: #d4af37;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .royal-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: linear-gradient(180deg, #0a0a12, #151520);
+            border: 2px solid #444;
+            border-radius: 10px;
+            color: #f4e4bc;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .royal-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .royal-input::placeholder {
+            color: #666;
+        }
+
+        .royal-select {
+            width: 100%;
+            padding: 12px 15px;
+            background: linear-gradient(180deg, #0a0a12, #151520);
+            border: 2px solid #444;
+            border-radius: 10px;
+            color: #f4e4bc;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .royal-select:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .royal-select option {
+            background: #1a1a2e;
+            color: #f4e4bc;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-box {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.05));
+            border: 2px solid #d4af37;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .result-label {
+            font-size: 11px;
+            color: #888;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d4af37, #f4e4bc, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-sub {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            background: linear-gradient(145deg, #ffd700, #d4af37, #b8860b);
+            color: #1a1a2e;
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(212, 175, 55, 0.7);
+        }
+
+        /* Decorative elements */
+        .decoration {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gem {
+            width: 12px;
+            height: 12px;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        .gem-gold {
+            background: linear-gradient(135deg, #f4e4bc, #d4af37);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+        }
+
+        .gem-silver {
+            background: linear-gradient(135deg, #e8e8e8, #c0c0c0);
+            box-shadow: 0 0 10px rgba(192, 192, 192, 0.8);
+        }
+
+        .gem-diamond {
+            background: linear-gradient(135deg, #ffffff, #b8e8f5);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Brand text */
+        .brand {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 10px;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #d4af37, #f4e4bc, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+
+        /* BMI Categories */
+        .bmi-category {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .bmi-underweight { background: linear-gradient(145deg, #3498db, #2980b9); color: white; }
+        .bmi-normal { background: linear-gradient(145deg, #2ecc71, #27ae60); color: white; }
+        .bmi-overweight { background: linear-gradient(145deg, #f39c12, #e67e22); color: white; }
+        .bmi-obese { background: linear-gradient(145deg, #e74c3c, #c0392b); color: white; }
+
+        /* Data converter grid */
+        .data-results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .data-item {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.05), rgba(0, 0, 0, 0.2));
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .data-item-value {
+            font-size: 16px;
+            color: #f4e4bc;
+            font-weight: 600;
+        }
+
+        .data-item-unit {
+            font-size: 10px;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background sparkles -->
+    <div class="diamond-bg" id="sparkles"></div>
+
+    <div class="calculator-wrapper">
+        <!-- Crown -->
+        <div class="crown">👑</div>
+        
+        <!-- Gold ornate frame -->
+        <div class="ornate-frame">
+            <div class="calculator">
+                <!-- Mode Selector -->
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="switchMode('basic')">💎 Basic</button>
+                    <button class="mode-btn" onclick="switchMode('bmi')">⚖️ BMI</button>
+                    <button class="mode-btn" onclick="switchMode('currency')">💰 Currency</button>
+                    <button class="mode-btn" onclick="switchMode('gst')">📜 GST</button>
+                    <button class="mode-btn" onclick="switchMode('discount')">🏷️ Discount</button>
+                    <button class="mode-btn" onclick="switchMode('data')">💾 Data</button>
+                </div>
+
+                <!-- Basic Calculator Panel -->
+                <div class="calc-panel active" id="basic-panel">
+                    <div class="display-container">
+                        <div class="display-frame">
+                            <div class="display">
+                                <div class="expression" id="expression"></div>
+                                <div class="result" id="result">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="buttons">
+                        <button class="btn btn-clear" onclick="clearAll()">AC</button>
+                        <button class="btn btn-special" onclick="deleteLast()">⌫</button>
+                        <button class="btn btn-special" onclick="appendValue('%')">%</button>
+                        <button class="btn btn-operator" onclick="appendValue('÷')">÷</button>
+
+                        <button class="btn btn-number" onclick="appendValue('7')">7</button>
+                        <button class="btn btn-number" onclick="appendValue('8')">8</button>
+                        <button class="btn btn-number" onclick="appendValue('9')">9</button>
+                        <button class="btn btn-operator" onclick="appendValue('×')">×</button>
+
+                        <button class="btn btn-number" onclick="appendValue('4')">4</button>
+                        <button class="btn btn-number" onclick="appendValue('5')">5</button>
+                        <button class="btn btn-number" onclick="appendValue('6')">6</button>
+                        <button class="btn btn-operator" onclick="appendValue('-')">−</button>
+
+                        <button class="btn btn-number" onclick="appendValue('1')">1</button>
+                        <button class="btn btn-number" onclick="appendValue('2')">2</button>
+                        <button class="btn btn-number" onclick="appendValue('3')">3</button>
+                        <button class="btn btn-operator" onclick="appendValue('+')">+</button>
+
+                        <button class="btn btn-number btn-span-2" onclick="appendValue('0')">0</button>
+                        <button class="btn btn-number" onclick="appendValue('.')">.</button>
+                        <button class="btn btn-equals" onclick="calculate()">=</button>
+                    </div>
+                </div>
+
+                <!-- BMI Calculator Panel -->
+                <div class="calc-panel" id="bmi-panel">
+                    <div class="input-group">
+                        <label class="input-label">Weight (kg)</label>
+                        <input type="number" class="royal-input" id="bmi-weight" placeholder="Enter your weight">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Height (cm)</label>
+                        <input type="number" class="royal-input" id="bmi-height" placeholder="Enter your height">
+                    </div>
+                    <button class="calculate-btn" onclick="calculateBMI()">✦ Calculate BMI ✦</button>
+                    <div class="result-box" id="bmi-result" style="display: none;">
+                        <div class="result-label">Your BMI</div>
+                        <div class="result-value" id="bmi-value">0</div>
+                        <div id="bmi-category"></div>
+                    </div>
+                </div>
+
+                <!-- Currency Calculator Panel -->
+                <div class="calc-panel" id="currency-panel">
+                    <div class="input-group">
+                        <label class="input-label">Amount</label>
+                        <input type="number" class="royal-input" id="currency-amount" placeholder="Enter amount">
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label class="input-label">From</label>
+                            <select class="royal-select" id="currency-from">
+                                <option value="USD">🇺🇸 USD - Dollar</option>
+                                <option value="EUR">🇪🇺 EUR - Euro</option>
+                                <option value="GBP">🇬🇧 GBP - Pound</option>
+                                <option value="INR">🇮🇳 INR - Rupee</option>
+                                <option value="JPY">🇯🇵 JPY - Yen</option>
+                                <option value="AUD">🇦🇺 AUD - Dollar</option>
+                                <option value="CAD">🇨🇦 CAD - Dollar</option>
+                                <option value="CHF">🇨🇭 CHF - Franc</option>
+                                <option value="CNY">🇨🇳 CNY - Yuan</option>
+                                <option value="AED">🇦🇪 AED - Dirham</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">To</label>
+                            <select class="royal-select" id="currency-to">
+                                <option value="INR">🇮🇳 INR - Rupee</option>
+                                <option value="USD">🇺🇸 USD - Dollar</option>
+                                <option value="EUR">🇪🇺 EUR - Euro</option>
+                                <option value="GBP">🇬🇧 GBP - Pound</option>
+                                <option value="JPY">🇯🇵 JPY - Yen</option>
+                                <option value="AUD">🇦🇺 AUD - Dollar</option>
+                                <option value="CAD">🇨🇦 CAD - Dollar</option>
+                                <option value="CHF">🇨🇭 CHF - Franc</option>
+                                <option value="CNY">🇨🇳 CNY - Yuan</option>
+                                <option value="AED">🇦🇪 AED - Dirham</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="calculate-btn" onclick="calculateCurrency()">✦ Convert Currency ✦</button>
+                    <div class="result-box" id="currency-result" style="display: none;">
+                        <div class="result-label">Converted Amount</div>
+                        <div class="result-value" id="currency-value">0</div>
+                        <div class="result-sub" id="currency-rate"></div>
+                    </div>
+                </div>
+
+                <!-- GST Calculator Panel -->
+                <div class="calc-panel" id="gst-panel">
+                    <div class="input-group">
+                        <label class="input-label">Original Amount</label>
+                        <input type="number" class="royal-input" id="gst-amount" placeholder="Enter amount">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">GST Rate (%)</label>
+                        <select class="royal-select" id="gst-rate">
+                            <option value="5">5% GST</option>
+                            <option value="12">12% GST</option>
+                            <option value="18" selected>18% GST</option>
+                            <option value="28">28% GST</option>
+                        </select>
+                    </div>
+                    <button class="calculate-btn" onclick="calculateGST()">✦ Calculate GST ✦</button>
+                    <div class="result-box" id="gst-result" style="display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+                            <div>
+                                <div class="result-label">GST Amount</div>
+                                <div class="result-value" style="font-size: 22px;" id="gst-tax">0</div>
+                            </div>
+                            <div>
+                                <div class="result-label">Total Amount</div>
+                                <div class="result-value" style="font-size: 22px;" id="gst-total">0</div>
+                            </div>
+                        </div>
+                        <div class="result-sub" id="gst-breakdown" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+
+                <!-- Discount Calculator Panel -->
+                <div class="calc-panel" id="discount-panel">
+                    <div class="input-group">
+                        <label class="input-label">Original Price</label>
+                        <input type="number" class="royal-input" id="discount-price" placeholder="Enter original price">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Discount (%)</label>
+                        <input type="number" class="royal-input" id="discount-percent" placeholder="Enter discount percentage">
+                    </div>
+                    <button class="calculate-btn" onclick="calculateDiscount()">✦ Calculate Discount ✦</button>
+                    <div class="result-box" id="discount-result" style="display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+                            <div>
+                                <div class="result-label">You Save</div>
+                                <div class="result-value" style="font-size: 22px; color: #2ecc71;" id="discount-save">0</div>
+                            </div>
+                            <div>
+                                <div class="result-label">Final Price</div>
+                                <div class="result-value" style="font-size: 22px;" id="discount-final">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Converter Panel -->
+                <div class="calc-panel" id="data-panel">
+                    <div class="input-group">
+                        <label class="input-label">Enter Value</label>
+                        <input type="number" class="royal-input" id="data-value" placeholder="Enter data size">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Unit</label>
+                        <select class="royal-select" id="data-unit">
+                            <option value="B">Bytes (B)</option>
+                            <option value="KB">Kilobytes (KB)</option>
+                            <option value="MB" selected>Megabytes (MB)</option>
+                            <option value="GB">Gigabytes (GB)</option>
+                            <option value="TB">Terabytes (TB)</option>
+                        </select>
+                    </div>
+                    <button class="calculate-btn" onclick="calculateData()">✦ Convert Data ✦</button>
+                    <div class="data-results" id="data-result" style="display: none;">
+                        <div class="data-item">
+                            <div class="data-item-value" id="data-bytes">0</div>
+                            <div class="data-item-unit">BYTES</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-item-value" id="data-kb">0</div>
+                            <div class="data-item-unit">KILOBYTES</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-item-value" id="data-mb">0</div>
+                            <div class="data-item-unit">MEGABYTES</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-item-value" id="data-gb">0</div>
+                            <div class="data-item-unit">GIGABYTES</div>
+                        </div>
+                        <div class="data-item" style="grid-column: span 2;">
+                            <div class="data-item-value" id="data-tb">0</div>
+                            <div class="data-item-unit">TERABYTES</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decorative gems -->
+                <div class="decoration">
+                    <div class="gem gem-gold"></div>
+                    <div class="gem gem-diamond"></div>
+                    <div class="gem gem-silver"></div>
+                    <div class="gem gem-diamond"></div>
+                    <div class="gem gem-gold"></div>
+                </div>
+
+                <!-- Brand -->
+                <div class="brand">Royal Calculator Suite</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Basic Calculator
+        let currentInput = '';
+        let expression = '';
+
+        function updateDisplay() {
+            document.getElementById('result').textContent = currentInput || '0';
+            document.getElementById('expression').textContent = expression;
+        }
+
+        function appendValue(value) {
+            const operators = ['+', '-', '×', '÷', '%'];
+            const lastChar = currentInput.slice(-1);
+            
+            if (operators.includes(value) && operators.includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + value;
+            } else if (value === '.') {
+                const parts = currentInput.split(/[+\-×÷%]/);
+                const lastPart = parts[parts.length - 1];
+                if (!lastPart.includes('.')) {
+                    currentInput += value;
+                }
+            } else {
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '';
+            expression = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            currentInput = currentInput.slice(0, -1);
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                if (!currentInput) return;
+                
+                expression = currentInput;
+                
+                let calcExpression = currentInput
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-')
+                    .replace(/%/g, '/100');
+                
+                let result = eval(calcExpression);
+                
+                if (!isFinite(result)) {
+                    currentInput = 'Error';
+                } else {
+                    result = Math.round(result * 1000000000) / 1000000000;
+                    currentInput = result.toString();
+                }
+                
+                updateDisplay();
+            } catch (e) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        // Mode Switching
+        function switchMode(mode) {
+            // Update buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update panels
+            document.querySelectorAll('.calc-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(`${mode}-panel`).classList.add('active');
+        }
+
+        // BMI Calculator
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const height = parseFloat(document.getElementById('bmi-height').value) / 100;
+            
+            if (weight && height) {
+                const bmi = weight / (height * height);
+                document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+                
+                let category = '';
+                let categoryClass = '';
+                
+                if (bmi < 18.5) {
+                    category = 'Underweight';
+                    categoryClass = 'bmi-underweight';
+                } else if (bmi < 25) {
+                    category = 'Normal Weight';
+                    categoryClass = 'bmi-normal';
+                } else if (bmi < 30) {
+                    category = 'Overweight';
+                    categoryClass = 'bmi-overweight';
+                } else {
+                    category = 'Obese';
+                    categoryClass = 'bmi-obese';
+                }
+                
+                document.getElementById('bmi-category').innerHTML = `<span class="bmi-category ${categoryClass}">${category}</span>`;
+                document.getElementById('bmi-result').style.display = 'block';
+            }
+        }
+
+        // Currency Calculator (using approximate rates)
+        const exchangeRates = {
+            USD: 1,
+            EUR: 0.92,
+            GBP: 0.79,
+            INR: 83.12,
+            JPY: 149.50,
+            AUD: 1.53,
+            CAD: 1.36,
+            CHF: 0.88,
+            CNY: 7.24,
+            AED: 3.67
+        };
+
+        function calculateCurrency() {
+            const amount = parseFloat(document.getElementById('currency-amount').value);
+            const from = document.getElementById('currency-from').value;
+            const to = document.getElementById('currency-to').value;
+            
+            if (amount) {
+                const inUSD = amount / exchangeRates[from];
+                const result = inUSD * exchangeRates[to];
+                
+                document.getElementById('currency-value').textContent = result.toFixed(2) + ' ' + to;
+                document.getElementById('currency-rate').textContent = `1 ${from} = ${(exchangeRates[to] / exchangeRates[from]).toFixed(4)} ${to}`;
+                document.getElementById('currency-result').style.display = 'block';
+            }
+        }
+
+        // GST Calculator
+        function calculateGST() {
+            const amount = parseFloat(document.getElementById('gst-amount').value);
+            const rate = parseFloat(document.getElementById('gst-rate').value);
+            
+            if (amount) {
+                const gstAmount = (amount * rate) / 100;
+                const total = amount + gstAmount;
+                const cgst = gstAmount / 2;
+                const sgst = gstAmount / 2;
+                
+                document.getElementById('gst-tax').textContent = '₹' + gstAmount.toFixed(2);
+                document.getElementById('gst-total').textContent = '₹' + total.toFixed(2);
+                document.getElementById('gst-breakdown').innerHTML = `CGST (${rate/2}%): ₹${cgst.toFixed(2)} | SGST (${rate/2}%): ₹${sgst.toFixed(2)}`;
+                document.getElementById('gst-result').style.display = 'block';
+            }
+        }
+
+        // Discount Calculator
+        function calculateDiscount() {
+            const price = parseFloat(document.getElementById('discount-price').value);
+            const percent = parseFloat(document.getElementById('discount-percent').value);
+            
+            if (price && percent) {
+                const savings = (price * percent) / 100;
+                const finalPrice = price - savings;
+                
+                document.getElementById('discount-save').textContent = '₹' + savings.toFixed(2);
+                document.getElementById('discount-final').textContent = '₹' + finalPrice.toFixed(2);
+                document.getElementById('discount-result').style.display = 'block';
+            }
+        }
+
+        // Data Converter
+        function calculateData() {
+            const value = parseFloat(document.getElementById('data-value').value);
+            const unit = document.getElementById('data-unit').value;
+            
+            if (value) {
+                let bytes;
+                
+                switch(unit) {
+                    case 'B': bytes = value; break;
+                    case 'KB': bytes = value * 1024; break;
+                    case 'MB': bytes = value * 1024 * 1024; break;
+                    case 'GB': bytes = value * 1024 * 1024 * 1024; break;
+                    case 'TB': bytes = value * 1024 * 1024 * 1024 * 1024; break;
+                }
+                
+                document.getElementById('data-bytes').textContent = formatNumber(bytes);
+                document.getElementById('data-kb').textContent = formatNumber(bytes / 1024);
+                document.getElementById('data-mb').textContent = formatNumber(bytes / (1024 * 1024));
+                document.getElementById('data-gb').textContent = formatNumber(bytes / (1024 * 1024 * 1024));
+                document.getElementById('data-tb').textContent = formatNumber(bytes / (1024 * 1024 * 1024 * 1024));
+                document.getElementById('data-result').style.display = 'grid';
+            }
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return num.toExponential(2);
+            } else if (num < 0.01 && num > 0) {
+                return num.toExponential(2);
+            }
+            return num.toFixed(2);
+        }
+
+        // Keyboard support for basic calculator
+        document.addEventListener('keydown', (e) => {
+            const activePanel = document.querySelector('.calc-panel.active');
+            if (activePanel.id !== 'basic-panel') return;
+            
+            const key = e.key;
+            
+            if (key >= '0' && key <= '9') appendValue(key);
+            else if (key === '.') appendValue('.');
+            else if (key === '+') appendValue('+');
+            else if (key === '-') appendValue('-');
+            else if (key === '*') appendValue('×');
+            else if (key === '/') { e.preventDefault(); appendValue('÷'); }
+            else if (key === '%') appendValue('%');
+            else if (key === 'Enter' || key === '=') calculate();
+            else if (key === 'Backspace') deleteLast();
+            else if (key === 'Escape') clearAll();
+        });
+
+        // Create background sparkles
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            for (let i = 0; i < 50; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'diamond-sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 3 + 's';
+                sparkle.style.animationDuration = (2 + Math.random() * 2) + 's';
+                container.appendChild(sparkle);
+            }
+        }
+
+        createSparkles();
+    </script>
+</body>
+</html>
